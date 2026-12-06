@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: shalom-api
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/shalom}
+    username: ${SPRING_DATASOURCE_USERNAME:shalom}
+    password: ${SPRING_DATASOURCE_PASSWORD:shalom_local}
+  flyway:
+    enabled: true
+server:
+  port: 8080
+sunat:
+  mock-url: ${SUNAT_MOCK_URL:http://localhost:8000}

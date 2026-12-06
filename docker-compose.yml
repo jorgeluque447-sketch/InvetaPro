@@ -1,0 +1,46 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: shalom
+      POSTGRES_USER: shalom
+      POSTGRES_PASSWORD: shalom_local
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shalom -d shalom"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  sunat-mock:
+    build: ./sunat-mock
+    ports:
+      - "8000:8000"
+
+  api:
+    build: ./backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/shalom
+      SPRING_DATASOURCE_USERNAME: shalom
+      SPRING_DATASOURCE_PASSWORD: shalom_local
+      SUNAT_MOCK_URL: http://sunat-mock:8000
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+      sunat-mock:
+        condition: service_started
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:
